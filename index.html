@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกขออนุญาตไปราชการ (Supabase)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Font: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Flatpickr (Date Picker) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
+
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #fce7f3);
+        }
+        .form-container {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-primary:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .flatpickr-calendar {
+            font-family: 'Prompt', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Wny-logo.png" alt="Logo" class="mx-auto" style="width: 150px;">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-700 mt-2">ระบบบันทึกขออนุญาตไปราชการ</h1>
+            <p class="text-gray-500">(กรณีไม่เบิกค่าใช้จ่าย)</p>
+        </header>
+
+        <!-- Login / Signup View -->
+        <div id="auth-container" class="w-full max-w-md mx-auto">
+            <div class="form-container p-8 rounded-xl shadow-lg">
+                <h2 id="auth-title" class="text-2xl font-semibold text-center text-gray-700 mb-6">เข้าสู่ระบบ</h2>
+                
+                <form id="auth-form" class="space-y-4">
+                    <div id="signup-fields" class="hidden space-y-4">
+                        <div>
+                            <label for="signup-name" class="block text-sm font-medium text-gray-700">ชื่อ - นามสกุล</label>
+                            <input type="text" id="signup-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="signup-position" class="block text-sm font-medium text-gray-700">ตำแหน่ง</label>
+                            <input type="text" id="signup-position" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="signup-department" class="block text-sm font-medium text-gray-700">กลุ่มสาระการเรียนรู้</label>
+                            <select id="signup-department" class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="ภาษาไทย">ภาษาไทย</option>
+                                <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+                                <option value="วิทยาศาสตร์และเทคโนโลยี">วิทยาศาสตร์และเทคโนโลยี</option>
+                                <option value="สังคมศึกษา">สังคมศึกษา ศาสนา และวัฒนธรรม</option>
+                                <option value="สุขศึกษาและพลศึกษา">สุขศึกษาและพลศึกษา</option>
+                                <option value="ศิลปะ">ศิลปะ</option>
+                                <option value="การงานอาชีพ">การงานอาชีพ</option>
+                                <option value="ภาษาต่างประเทศ">ภาษาต่างประเทศ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">อีเมล</label>
+                        <input type="email" id="email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">รหัสผ่าน</label>
+                        <input type="password" id="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <button type="submit" id="auth-button" class="w-full btn-primary text-white font-semibold py-2 px-4 rounded-md">เข้าสู่ระบบ</button>
+                </form>
+                
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    <span id="auth-toggle-text">ยังไม่มีบัญชี?</span>
+                    <a href="#" id="auth-toggle-link" class="font-medium text-blue-600 hover:text-blue-500">สมัครสมาชิก</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Application View (Hidden by default) -->
+        <main id="app-container" class="hidden w-full">
+             <div class="text-right mb-4">
+                <p class="text-gray-700">สวัสดี, <span id="user-display-name" class="font-semibold"></span></p>
+                <button id="logout-button" class="text-sm text-red-600 hover:underline">ออกจากระบบ</button>
+            </div>
+            <form id="request-form" class="form-container p-8 rounded-xl shadow-lg space-y-6">
+                <!-- Form fields remain the same -->
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="fullname" class="block text-sm font-medium text-gray-700">ชื่อ - นามสกุล</label>
+                        <input type="text" id="fullname" class="mt-1 block w-full bg-gray-100 px-3 py-2 border border-gray-300 rounded-md shadow-sm" readonly>
+                    </div>
+                    <div>
+                        <label for="position" class="block text-sm font-medium text-gray-700">ตำแหน่ง</label>
+                        <input type="text" id="position" class="mt-1 block w-full bg-gray-100 px-3 py-2 border border-gray-300 rounded-md shadow-sm" readonly>
+                    </div>
+                </div>
+                <div>
+                    <label for="department" class="block text-sm font-medium text-gray-700">กลุ่มสาระการเรียนรู้</label>
+                    <input type="text" id="department" class="mt-1 block w-full bg-gray-100 px-3 py-2 border border-gray-300 rounded-md shadow-sm" readonly>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="colleagues" class="block text-sm font-medium text-gray-700">ผู้ไปราชการร่วม (ถ้ามี)</label>
+                        <input type="text" id="colleagues" placeholder="ระบุชื่อคั่นด้วยจุลภาค (,)" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="num-attendees" class="block text-sm font-medium text-gray-700">จำนวนผู้ไปราชการ (รวมผู้ขอ)</label>
+                        <input type="number" id="num-attendees" min="1" value="1" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-gray-700">เรื่องที่ขอไปราชการ</label>
+                    <textarea id="subject" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="start-date" class="block text-sm font-medium text-gray-700">วันที่เริ่มต้น</label>
+                        <input type="text" id="start-date" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm cursor-pointer" placeholder="เลือกวันที่" required>
+                    </div>
+                    <div>
+                        <label for="end-date" class="block text-sm font-medium text-gray-700">วันที่สิ้นสุด</label>
+                        <input type="text" id="end-date" class="mt-1 block w-full px-3 py-2 border border-ray-300 rounded-md shadow-sm cursor-pointer" placeholder="เลือกวันที่" required>
+                    </div>
+                    <div>
+                        <label for="total-days" class="block text-sm font-medium text-gray-700">รวมจำนวนวัน</label>
+                        <input type="number" id="total-days" min="1" class="mt-1 block w-full bg-gray-100 px-3 py-2 border border-gray-300 rounded-md shadow-sm" readonly>
+                    </div>
+                </div>
+                 <div>
+                    <label for="location" class="block text-sm font-medium text-gray-700">สถานที่</label>
+                    <input type="text" id="location" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="file-upload" class="block text-sm font-medium text-gray-700">แนบไฟล์ PDF (คำสั่ง/หนังสือเชิญ)</label>
+                    <input type="file" id="file-upload" accept=".pdf" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="w-full md:w-auto btn-primary text-white font-semibold py-3 px-8 rounded-md">
+                        บันทึกคำขอ
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full text-center p-4 mt-8">
+        <p class="text-xs text-gray-500">© 2025 ระบบบันทึกขออนุญาตไปราชการ โดย ครูก้อง :: กีรติ ประสพพรรังสี</p>
+    </footer>
+
+    <!-- Supabase SDK -->
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+        // --- Supabase Project URL and Anon Key are now set ---
+        const SUPABASE_URL = 'https://xrzripbdgycaouuzqak.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyenJpcHBiZGd5Y2FvdXV6cWFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NzEwNTIsImV4cCI6MjA3NDQ0NzA1Mn0.5zGkgkuX_eAgVVJKWnU8wtg_rwobMs3ec0ZGhNf_NU0';
+
+        if (!SUPABASE_URL || SUPABASE_URL.includes('YOUR_SUPABASE_URL')) {
+            console.error("Supabase URL is not configured. Please update the script.");
+            Swal.fire('Configuration Error', 'Supabase URL is missing. Please contact the administrator.', 'error');
+        }
+
+        // Initialize Supabase client
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // DOM Elements
+        const authContainer = document.getElementById('auth-container');
+        const appContainer = document.getElementById('app-container');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authButton = document.getElementById('auth-button');
+        const authToggleLink = document.getElementById('auth-toggle-link');
+        const authToggleText = document.getElementById('auth-toggle-text');
+        const signupFields = document.getElementById('signup-fields');
+        const logoutButton = document.getElementById('logout-button');
+        const userDisplayName = document.getElementById('user-display-name');
+        
+        const requestForm = document.getElementById('request-form');
+        const fullnameInput = document.getElementById('fullname');
+        const positionInput = document.getElementById('position');
+        const departmentInput = document.getElementById('department');
+
+        let isLoginMode = true;
+
+        // Toggle UI between Login and Sign Up
+        authToggleLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+            authTitle.textContent = isLoginMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+            authButton.textContent = isLoginMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+            authToggleText.textContent = isLoginMode ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
+            authToggleLink.textContent = isLoginMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+            signupFields.classList.toggle('hidden', isLoginMode);
+            authForm.reset();
+        });
+
+        // Handle Login / Sign Up
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const originalButtonText = authButton.innerHTML;
+            authButton.disabled = true;
+            authButton.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full" role="status" aria-label="loading"></span> กำลังดำเนินการ...`;
+
+            try {
+                let error = null;
+
+                if (isLoginMode) {
+                    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+                    error = signInError;
+                } else {
+                    const name = document.getElementById('signup-name').value;
+                    const position = document.getElementById('signup-position').value;
+                    const department = document.getElementById('signup-department').value;
+
+                    if (!name || !position || !department) {
+                        throw new Error('ข้อมูลไม่ครบถ้วน! กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วน');
+                    }
+
+                    const { data, error: signUpError } = await supabase.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: {
+                                name: name,
+                                position: position,
+                                department: department
+                            }
+                        }
+                    });
+                    error = signUpError;
+                    if (!error && data.user) {
+                        if (data.user.identities && data.user.identities.length === 0) {
+                            Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างผู้ใช้ได้เนื่องจากอีเมลอาจมีอยู่แล้ว', 'error');
+                        } else {
+                            Swal.fire('สมัครสมาชิกสำเร็จ', 'กรุณาตรวจสอบอีเมลของคุณเพื่อยืนยันบัญชี', 'success');
+                        }
+                    }
+                }
+
+                if (error) {
+                    throw error;
+                }
+
+            } catch (error) {
+                console.error('Authentication Error:', error);
+                
+                if (error instanceof TypeError || error.message.toLowerCase().includes('networkerror') || error.message.toLowerCase().includes('failed to fetch')) {
+                    Swal.fire({
+                        title: 'ปัญหาการเชื่อมต่อ',
+                        html: `
+                            <div class="text-left">
+                                ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบสิ่งต่อไปนี้:
+                                <ul class="list-disc list-inside mt-2">
+                                    <li>อุปกรณ์ของคุณเชื่อมต่ออินเทอร์เน็ตหรือไม่</li>
+                                    <li>หากใช้เครือข่ายองค์กร อาจมี Firewall บล็อกการเชื่อมต่อ</li>
+                                    <li>ลองปิดโปรแกรม Ad-blocker หรือ VPN ชั่วคราว</li>
+                                    <li><b>(สำหรับผู้ดูแล)</b> ตรวจสอบว่า Site URL ใน Supabase Dashboard ถูกต้อง</li>
+                                </ul>
+                                <p class="mt-2">หากตรวจสอบแล้วยังพบปัญหาเดิม กรุณาลองอีกครั้งในภายหลัง</p>
+                            </div>
+                        `,
+                        icon: 'error'
+                    });
+                } else {
+                    let errorMessage = 'ข้อมูลไม่ถูกต้อง กรุณาลองอีกครั้ง';
+                    if (error.message.includes("Invalid login credentials")) {
+                        errorMessage = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+                    } else if (error.message.includes("User already registered")) {
+                        errorMessage = "อีเมลนี้มีผู้ใช้งานแล้ว";
+                    } else if (error.message.includes('ข้อมูลไม่ครบถ้วน')) {
+                        errorMessage = 'กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วน';
+                    }
+                    Swal.fire('เกิดข้อผิดพลาด', errorMessage, 'error');
+                }
+                
+            } finally {
+                authButton.disabled = false;
+                authButton.innerHTML = isLoginMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+            }
+        });
+
+        // Handle Logout
+        logoutButton.addEventListener('click', async () => {
+            await supabase.auth.signOut();
+        });
+
+        // Listen for authentication state changes
+        supabase.auth.onAuthStateChange(async (_event, session) => {
+            const user = session?.user;
+
+            if (user) {
+                try {
+                    const profileData = user.user_metadata;
+                    
+                    if (profileData && profileData.name) {
+                         userDisplayName.textContent = profileData.name;
+                        fullnameInput.value = profileData.name;
+                        positionInput.value = profileData.position;
+                        departmentInput.value = profileData.department;
+                        
+                        authContainer.classList.add('hidden');
+                        appContainer.classList.remove('hidden');
+                    } else {
+                         const { data: profile, error } = await supabase
+                            .from('profiles')
+                            .select('*')
+                            .eq('id', user.id)
+                            .single();
+
+                        if (error && error.code !== 'PGRST116') { // Ignore 'exact one row was not found' error
+                            throw error;
+                        } 
+                        
+                        if (profile) {
+                            userDisplayName.textContent = profile.name;
+                            fullnameInput.value = profile.name;
+                            positionInput.value = profile.position;
+                            departmentInput.value = profile.department;
+                            
+                            authContainer.classList.add('hidden');
+                            appContainer.classList.remove('hidden');
+                        } else {
+                             throw new Error('ไม่พบข้อมูลโปรไฟล์ผู้ใช้ อาจเกิดจากปัญหาตอนสร้างบัญชี');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching profile:', error.message);
+                    let errorMessage = 'ไม่สามารถดึงข้อมูลโปรไฟล์ได้';
+                    if (error.message.toLowerCase().includes('networkerror') || error.message.toLowerCase().includes('failed to fetch')) {
+                        errorMessage = 'เกิดปัญหาการเชื่อมต่อขณะดึงข้อมูลโปรไฟล์';
+                    }
+                    Swal.fire('เกิดข้อผิดพลาด', errorMessage, 'error');
+                    await supabase.auth.signOut();
+                }
+            } else {
+                authContainer.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+                requestForm.reset();
+                document.getElementById('total-days').value = '';
+            }
+        });
+
+        // Date Picker Logic
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const totalDaysInput = document.getElementById('total-days');
+
+        const calculateDays = () => {
+            if (startDateInput.value && endDateInput.value) {
+                const start = new Date(startDateInput.value);
+                const end = new Date(endDateInput.value);
+                if (end >= start) {
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    totalDaysInput.value = diffDays;
+                } else {
+                    totalDaysInput.value = '';
+                }
+            }
+        };
+
+        flatpickr([startDateInput, endDateInput], {
+            "locale": "th",
+            dateFormat: "Y-m-d",
+            onChange: calculateDays,
+        });
+
+        // Handle Form Submission
+        requestForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                Swal.fire('ข้อผิดพลาด', 'กรุณาเข้าสู่ระบบก่อนส่งคำขอ', 'error');
+                return;
+            }
+
+            const formData = {
+                user_id: user.id,
+                fullname: fullnameInput.value,
+                position: positionInput.value,
+                department: departmentInput.value,
+                colleagues: document.getElementById('colleagues').value || null,
+                num_attendees: parseInt(document.getElementById('num-attendees').value, 10),
+                subject: document.getElementById('subject').value,
+                start_date: startDateInput.value,
+                end_date: endDateInput.value,
+                total_days: parseInt(totalDaysInput.value, 10),
+                location: document.getElementById('location').value,
+                status: 'pending'
+            };
+
+            const { error } = await supabase.from('requests').insert([formData]);
+
+            if (error) {
+                console.error('Error saving request:', error.message);
+                Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้: ' + error.message, 'error');
+            } else {
+                Swal.fire('ส่งคำขอเรียบร้อยแล้ว', 'คำขอของคุณถูกบันทึกในระบบแล้ว', 'success');
+                requestForm.reset();
+                // Restore read-only fields
+                fullnameInput.value = formData.fullname;
+                positionInput.value = formData.position;
+                departmentInput.value = formData.department;
+                 document.getElementById('num-attendees').value = 1;
+            }
+        });
+
+    </script>
+</body>
+</html>
+
